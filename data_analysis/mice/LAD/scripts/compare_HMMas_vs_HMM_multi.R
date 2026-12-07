@@ -8,7 +8,7 @@ chr_size_file <- "../../data/c3h.chromSize.main"
 hmm_multi_dir <- "../results/HMM_multi_result"
 hmm_as_dir <- "../results/HMM_as_result"
 
-out_dir <- "../results/HMMmulti_vs_HMM_as_mixtures"
+out_dir <- "../results/HMMmulti_vs_HMM_as"
 subdirs <- c("plots", "tables")
 
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
@@ -317,9 +317,11 @@ analyze_one_sample <- function(
       median_permutation = NA,
       ks_pval = NA,
       wilcox_pval = NA,
+      t_pval = NA,
       direction = NA,
       significant_ks = NA,
       significant_wilcox = NA,
+      significant_t = NA,
       n_states_as = n_states_as,
       n_states_multi = n_states_multi,
       skipped = TRUE      
@@ -333,6 +335,7 @@ analyze_one_sample <- function(
   }
 
   ks_pval <- ks.test(obs$min_distance, perm$min_distance)$p.value
+  t_pval <- t.test(obs$min_distance, perm$min_distance, alternative = "less")$p.value
 
   wilcox_pval <- wilcox.test(
     obs$min_distance,
@@ -355,9 +358,12 @@ analyze_one_sample <- function(
     median_permutation = median(perm$min_distance, na.rm = TRUE),
     ks_pval = ks_pval,
     wilcox_pval = wilcox_pval,
+    t_pval = t_pval,
     direction = direction,
     significant_ks = ks_pval < alpha & direction == "closer",
-    significant_wilcox = wilcox_pval < alpha & direction == "closer"
+    significant_wilcox = wilcox_pval < alpha & direction == "closer",
+    significant_t = t_pval < alpha & direction == "closer"
+
   )
   summary_df$n_states_as <- n_states_as
   summary_df$n_states_multi <- n_states_multi
@@ -373,6 +379,8 @@ analyze_one_sample <- function(
 
   p_hist <- ggplot(plot_df, aes(x = min_distance, fill = type)) +
     geom_histogram(alpha = 0.7, bins = 15, position = "dodge") +
+    geom_vline(xintercept = mean(plot_df[plot_df$type == "observed",]$min_distance), col="darkred", linetype="dashed") + 
+    geom_vline(xintercept = mean(plot_df[plot_df$type == "permutation",]$min_distance), col="darkgrey", linetype="dashed") + 
     theme_bw() +
     ggtitle(sample) +
     scale_fill_manual(
@@ -382,7 +390,7 @@ analyze_one_sample <- function(
       "text",
       x = quantile(plot_df$min_distance, 0.7, na.rm = TRUE),
       y = y_max,
-      label = paste("KS p =", signif(ks_pval, 3)),
+      label = paste("t-test p =", signif(t_pval, 3)),
       hjust = 0
     ) +
     ylab("n observations")
@@ -413,8 +421,8 @@ analyze_one_sample <- function(
 # Run all samples
 # ----------------------------
 
-#df_samples <- read.table("../results/Summary_LAD_with_symmetrical_no_mixtures.txt", sep=",", header=TRUE)
-df_samples <- read.table("../results/Summary_mixtures.txt", sep=",", header=TRUE)
+df_samples <- read.table("../results/Summary_LAD_with_symmetrical_no_mixtures.txt", sep=",", header=TRUE)
+#df_samples <- read.table("../results/Summary_mixtures.txt", sep=",", header=TRUE)
 samples <- df_samples$Sample
 chr_size <- read_chr_sizes(chr_size_file)
 
@@ -570,6 +578,31 @@ ggsave(
   dpi = 600
 )
 
+qq_df <- summary_all %>% filter(!is.na(t_pval), t_pval > 0, t_pval <=1) %>%
+        arrange(t_pval) %>%
+        mutate(
+          observed = -log10(t_pval),
+          expected = -log10(ppoints(n()))
+        )
+
+p2 <- ggplot(qq_df, aes(x=expected, y=observed)) +
+  geom_point(size=1.5, alpha = 0.7) +
+  geom_abline(intercept = 0, slope = 1, linetype = "dashed") +
+  theme_classic() +
+  labs(
+    title = "Per-sample t-test p-values",
+    x = expression(Expected ~ -log[10](p)),
+    y = expression(Observed ~ -log[10](p))
+  )
+
+ggsave(
+  file.path(out_dir, "plots","per_sample_t_pvalues_WCas_vs_multial_hmm.qqplot.png"),
+  p2,
+  width = 12,
+  height = 10,
+  units = "cm",
+  dpi = 600
+)
 # ----------------------------
 # Plot effect sizes per sample
 # ----------------------------
@@ -579,7 +612,7 @@ p2 <- ggplot(
   aes(
     x = reorder(sample, mean_observed - mean_permutation),
     y = mean_observed - mean_permutation,
-    fill = significant_ks
+    fill = significant_t
   )
 ) +
   geom_col() +
@@ -595,7 +628,7 @@ p2 <- ggplot(
     title = "Per-sample co-occurrence effect",
     x = "Sample",
     y = "Difference between\nobserved and permuted min distance",
-    fill = "Significant KS"
+    fill = "Significant co-occurence"
   )
 
 ggsave(

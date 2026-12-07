@@ -6,6 +6,8 @@ data_analysis/mice/repair_rate/results
 data_analysis/mice/LAD/results/HMM_as_result
 data_analysis/mice/LAD/results/HMM_multi_result
 data_analysis/mice/LAD/results/HMM_ploidy
+data_analysis/mice/LAD/results/HMMmulti_vs_HMM_as
+data_analysis/mice/LAD/results/HMMmulti_vs_HMM_as_mixtures
 data_analysis/mice/mice_analysis_description_old.ipynb
 data_analysis/metastatic_tumors/results
 data_analysis/metastatic_tumors/scripts/LAD_inference_OLD
