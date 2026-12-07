@@ -187,12 +187,12 @@ full_simul_results <- function(rates, observed_pvvs) {
 #pvv_mut <- read.table("pvv_mut.tsv", header=TRUE)
 
 interesting_node = 418
-df_multi = read.table("/home/mandrianova/Lab/Burst_kinetics/Mike/from_Mike/trees_and_mutations/mutations_filtered.tsv", header=T, sep="\t")
+df_multi = read.table("/trees_and_mutations/mutations_filtered.tsv", header=T, sep="\t")
 pvv_mut = df_multi[df_multi$Sample_ID == "PX001_2_01" & df_multi$Type == "PVV"& df_multi$lesion_node == interesting_node,]
 print(nrow(pvv_mut))
 
 
-load("/home/mandrianova/Lab/Burst_kinetics/Mike/from_Mike/trees_and_mutations/MF/temp/annotated_mut_set_PX001_2_01_standard_rho01")
+load("/trees_and_mutations/MF/temp/annotated_mut_set_PX001_2_01_standard_rho01")
 norm_mut = filtered_muts$COMB_mats.tree.build$mat
 
 rates <- estimate_local_rate(norm_mut)
@@ -212,7 +212,7 @@ ggplot(fit, aes(x = lambda, y = factor(d), fill = ll)) +
 
 
 ##############################
-df_multi = read.table("/home/mandrianova/Lab/Burst_kinetics/Mike/from_Mike/trees_and_mutations/mutations_filtered.tsv", header=T, sep="\t")
+df_multi = read.table("/trees_and_mutations/mutations_filtered.tsv", header=T, sep="\t")
 
 df_multi_PVV_chemo = df_multi[df_multi$Sample_ID == "PX001_2_01" & df_multi$Type == "PVV"& df_multi$lesion_node == interesting_node,]
 df_multi_PVV_chemo$chr = str_split_i(df_multi_PVV_chemo$Chrom_pos, "-",1)
@@ -223,7 +223,6 @@ Obs<-sum(as.numeric(df_multi_PVV_chemo_agg$MultA>0.1))
 
 final_result <- full_simul_results(rates, pvv_mut)
 
-setwd("/home/mandrianova/Lab/Burst_kinetics/Mike/for_Mike/results/")
 jpeg("Node418_LAD_with_recombination.jpeg", width = 13, height = 10, units = "cm", res = 300)
 
 (ggplot(final_result[final_result$lamda!=3 & final_result$LAD != 5,], aes(x=n_chr,y=factor(LAD, levels = c(4,3,2,1)), fill=as.factor(lamda))) 

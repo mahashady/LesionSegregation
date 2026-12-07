@@ -3,15 +3,14 @@ library(dplyr)
 library(stringr)
 library(ggplot2)
 library(gridExtra)
-source("/home/mandrianova/Lab/Burst_kinetics/Mike/scripts/plot_tree.R")
-source("/home/mandrianova/Lab/Burst_kinetics/Mike/scripts/tree_functions.R")
-#data_dir = "/home/mandrianova/Lab/Burst_kinetics/Mike/from_Mike/from_Mendeley_last_version/input_data/input_data/EM/"
-data_dir = "/home/mandrianova/Lab/Burst_kinetics/Mike/from_Mike/from_Mendeley_last_version/input_data/input_data/EM/"
+source("tree_utils/plot_tree.R")
+source("tree_utils/tree_functions.R")
+data_dir = "/input_data/input_data/EM/"
 ID="PX001_2_01"
 #Load tree
 tree_file_path = paste0(data_dir,"tree_",ID,"_standard_rho01.tree")
 tree <- di2multi(read.tree(tree_file_path))
-load("/home/mandrianova/Lab/Burst_kinetics/Mike/from_Mike/from_Mendeley_last_version/input_data/input_data/EM/annotated_mut_set_PX001_2_01_standard_rho01")
+load("/input_data/input_data/EM/annotated_mut_set_PX001_2_01_standard_rho01")
 mutations <- filtered_muts$COMB_mats.tree.build$mat
 NV <- filtered_muts$COMB_mats.tree.build$NV
 #NR <- filtered_muts$COMB_mats.tree.build$NR
@@ -49,7 +48,7 @@ clade_WC_as_by_chrom <- function(clade_node, NV) {
 }
 
 
-setwd("/home/mandrianova/Lab/Burst_kinetics/Mike/for_Mike/results/")
+setwd("/results/")
 jpeg(filename="WC_as_clades_T>N_A>N.jpg", width=17, height=15, res=300, units='cm')
 (ggplot(as_result_for_plot, aes(x=number.T, y=number.A, col=as.factor(node)))
   + geom_point()
@@ -77,7 +76,7 @@ as_result_for_plot <- merge(as_result_T, as_result_A, by=c("chrom", "node"), suf
 as_result_for_plot$node <- as.factor(as_result_for_plot$node)  
 
 
-setwd("/home/mandrianova/Lab/Burst_kinetics/Mike/for_Mike/results/")
+setwd("/results/")
 jpeg(filename="WC_as_internal_clades_based on_annotation_T>N_A>N.jpg", width=17, height=15, res=300, units='cm')
 
 (ggplot(as_result_for_plot, aes(x=number.T, y=number.A, col=chrom))
@@ -102,7 +101,7 @@ as_result_for_plot <- merge(as_result_TA, as_result_AT, by=c("chrom", "node"), s
 as_result_for_plot$node <- as.factor(as_result_for_plot$node)  
 
 
-setwd("/home/mandrianova/Lab/Burst_kinetics/Mike/for_Mike/results/")
+setwd("/results/")
 jpeg(filename="WC_as_internal_clades.jpg", width=17, height=15, res=300, units='cm')
 (ggplot(as_result_for_plot, aes(x=number.T, y=number.A))
   + geom_point()
@@ -209,7 +208,7 @@ for (i in 1:nrow(all_pairs)){
 }
 do.call(grid.arrange,p)
 
-setwd("/home/mandrianova/Lab/Burst_kinetics/Mike/for_Mike/results/")
+setwd("/results/")
 png("WC_plots_420_432.png", width = 10, height = 8, units = "cm", res = 300)
 #png("WC_plots_378_377_380.png", width = 30, height = 8, units = "cm", res = 300)
 do.call(grid.arrange, c(p, nrow = 1))
