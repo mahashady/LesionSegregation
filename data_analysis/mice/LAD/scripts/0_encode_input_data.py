@@ -6,7 +6,7 @@ from pathlib import Path
 
 def main():
     in_files = glob.glob("../../data/raw_data_all/*.nodMat")
-    out_dir = Path("../../data/encoded_data_all")
+    out_dir = Path("../../data/binary_coded_all")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     for file in in_files:

@@ -1,6 +1,6 @@
 library(mixtools)
 library("dplyr")
-library(flexmix)
+#library(flexmix)
 library(stringr)
 
 ### This script runs fitting of vaf distribution by 2 normal distributions only for samples MRCA=1 and all 4 cells survived (HMM_multi state2 > 95%)
@@ -46,18 +46,14 @@ fit_norm_mixture <- function(df){
   return(result)
 }
 
-df_samples_C3H = read.table("../data/c3h.tumourCollateInfo.tab", sep=",", header=T)
-df_samples_CAST = read.table("../data/cast.tumourCollateInfo.tab", sep=",", header=T)
-df_samples = rbind(df_samples_C3H, df_samples_CAST)
-all_samples_list = df_samples$nodId
-
-
-df_MRCA <- read.table("../LAD/results/Summary_divisions_with_symmetrical_no_mixtures.txt", header=TRUE, sep=",")
-samples_div1_cells4 <- df_MRCA[df_MRCA$division == 1 & df_MRCA$prop_multi_hmm_state3 > 0.95 & df_MRCA$mice_line == "C3H",]$sample
+df_MRCA <- read.table("../../LAD/results/Summary_LAD_with_symmetrical_no_mixtures.txt", header=TRUE, sep=",")
+samples_div1_cells4 <- df_MRCA[df_MRCA$LAD_ML_segm == "1" & df_MRCA$segments_HMM_multi_state_M3_prop > 0.95 & df_MRCA$mice_line == "C3H",]$Sample
 print("Number of samples=")
 print(length(samples_div1_cells4))
 
-df_drivers_annotated <- read.table("../data/Drivers_annotated.csv", header=TRUE, sep=",")
+df_drivers_annotated <- read.table("../../data/Drivers_annotated.csv", header=TRUE, sep=",")
+print(head(df_drivers_annotated[df_drivers_annotated$mutID == driver,]))
+print(df_drivers_annotated[df_drivers_annotated$mutID == driver,]$expression_q)
 driver_expr_q <- df_drivers_annotated[df_drivers_annotated$mutID == driver,]$expression_q
 driver_strand <- df_drivers_annotated[df_drivers_annotated$mutID == driver,]$Gene_strand
 driver_chr <- df_drivers_annotated[df_drivers_annotated$mutID == driver,]$chr
@@ -66,6 +62,8 @@ driver_ref <- df_drivers_annotated[df_drivers_annotated$mutID == driver,]$refN
 driver_alt <- df_drivers_annotated[df_drivers_annotated$mutID == driver,]$altN
 driver_gene <- df_drivers_annotated[df_drivers_annotated$mutID == driver,]$Gene_name
 
+print("Driver expression")
+print((driver_expr_q))
 
 w_subclon_list <- NULL
 w_clon_list <- NULL
@@ -75,7 +73,7 @@ n_mut_list <- NULL
 
 for (sample in samples_div1_cells4){
   print(sample)
-  file = paste("../../data/mutations_vs_genes/", sample, ".with_gene_annot.nodMat", sep="")
+  file = paste("../../data/mutations_annotated/", sample, ".with_gene_annot.nodMat", sep="")
   df_cur = read.table(file, sep=",", header=T)
   print("all mutations")
   print(nrow(df_cur))

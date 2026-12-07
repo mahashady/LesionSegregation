@@ -42,15 +42,15 @@ def main(args):
             genes_dict[chrom].append([start, end, gene_name, gene_strand, tranId ,gene_expr, gene_exprq])
 
 
-    df_MRCA = pd.read_csv("../LAD/results/Summary_divisions_with_symmetrical_no_mixtures.txt", sep=",")
+    df_MRCA = pd.read_csv("../LAD/results/Summary_LAD_with_symmetrical_no_mixtures.txt", sep=",")
     print(df_MRCA.head())
-    samples = df_MRCA["sample"]
+    samples = df_MRCA["Sample"]
     for sample in samples:
-        mut_file_name = "../data/mutations/" + sample + ".nodMat"
+        mut_file_name = "../data/raw_data_all/" + sample + ".nodMat"
         if os.path.isfile(mut_file_name):
             print(sample)
             mut_file = open(mut_file_name)
-            outname = "../data/mutations_vs_genes/" + sample + ".with_gene_annot.nodMat"
+            outname = "../data/mutations_annotated/" + sample + ".with_gene_annot.nodMat"
             outfile = open(outname, "a")
             for line in mut_file:
                 line=line.strip("\r\n")

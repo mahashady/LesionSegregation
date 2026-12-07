@@ -136,7 +136,7 @@ def summarize_hmm(intervals_df, sites_df, state_col, state_names, emissions,uniq
 
 
 def main():
-    in_files = glob("../../data/encoded_data_all/*.hmm")
+    in_files = glob("../../data/binary_coded_all/*.hmm")
     out_multi_dir = Path("../results/HMM_multi_result")
     out_as_dir = Path("../results/HMM_as_result")
     out_multi_dir.mkdir(parents=True, exist_ok=True)

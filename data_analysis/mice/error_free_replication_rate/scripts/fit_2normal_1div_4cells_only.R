@@ -1,6 +1,6 @@
 library(mixtools)
 library("dplyr")
-library(flexmix)
+#library(flexmix)
 library(stringr)
 
 ### This script runs fitting of vaf distribution by 2 normal distributions only for samples MRCA=1 and all 4 cells survived (HMM_multi state2 > 95%)
@@ -43,8 +43,9 @@ fit_norm_mixture <- function(df){
   return(result)
 }
 
-df_MRCA <- read.table("../LAD/results/Summary_divisions_with_symmetrical_no_mixtures.txt", header=TRUE, sep=",")
-samples_div1_cells4 <- df_MRCA[df_MRCA$division == 1 & df_MRCA$prop_multi_hmm_state3 > 0.95 & df_MRCA$mice_line == "C3H",]$sample
+df_MRCA <- read.table("../../LAD/results/Summary_LAD_with_symmetrical_no_mixtures.txt", header=TRUE, sep=",")
+print(head(df_MRCA))
+samples_div1_cells4 <- df_MRCA[df_MRCA$LAD_ML_segm == "1" & df_MRCA$segments_HMM_multi_state_M3_prop > 0.95 & df_MRCA$mice_line == "C3H",]$Sample
 print("Number of samples=")
 print(length(samples_div1_cells4))
 
@@ -56,7 +57,7 @@ n_mut_list <- NULL
 
 for (sample in samples_div1_cells4){
   print(sample)
-  file = paste("../data/mutations/", sample, ".nodMat", sep="")
+  file = paste("../../data/raw_data_all/", sample, ".nodMat", sep="")
   df_cur = read.table(file, sep=",", header=T)
   print("all mutations")
   print(nrow(df_cur))

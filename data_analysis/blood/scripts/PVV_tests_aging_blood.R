@@ -9,17 +9,17 @@ library(rstatix)
 library(ggpubr)
 
 
-source("/home/mandrianova/Lab/Burst_kinetics/Mike/scripts/tree_functions.R")
-source("/home/mandrianova/Lab/Burst_kinetics/Mike/scripts/simulate_tree_controls.R")
+source("tree_utils/tree_functions.R")
+source("tree_utils/simulate_tree_controls.R")
 
-data_dir = "/home/mandrianova/Lab/Burst_kinetics/Mike/from_Mike/trees_and_mutations/"
-df_muts <- read.table("/home/mandrianova/Lab/Burst_kinetics/Mike/from_Mike/trees_and_mutations/mutations_filtered.tsv", sep = "\t", header = T)
+data_dir = "/trees_and_mutations/"
+df_muts <- read.table("/trees_and_mutations/mutations_filtered.tsv", sep = "\t", header = T)
 #hspc_samples_table = c("PD4781","PD5117","PD5163","PD5179","PD5182","PD5847","PD6629", "PD6646","PD7271","PD9478","PD34493_FINAL","PD41276_v2_FINAL_rho05","PD41305_v3_FINAL","AX001_4_01","CB001_3_01","CB002_2_01","KX001_4_01","KX002_2_01","KX003_5_01","KX004_5_01","KX007_2_01","KX008_2_01","KX009_1_01","KX010_1_01","SX001_5_01")
 #hspc_samples = c("PD4781","PD5117","PD5163","PD5179","PD5182","PD5847","PD6629", "PD6646","PD7271","PD9478","PD34493_FINAL_noMixed","PD41276_v2_FINAL_rho05_noMixed","PD41305_v3_FINAL_noMixed","AX001_4_01_standard_rho01","CB001_3_01_standard_rho01","CB002_2_01_standard_rho01","KX001_4_01_standard_rho01","KX002_2_01_standard_rho01","KX003_5_01_standard_rho01","KX004_5_01_standard_rho01","KX007_2_01_standard_rho01","KX008_2_01_standard_rho01","KX009_1_01_standard_rho01","KX010_1_01_standard_rho01","SX001_5_01_standard_rho01")
 hspc_samples_table = c("PD34493_FINAL","PD41276_v2_FINAL_rho05","PD41305_v3_FINAL","AX001_4_01","CB001_3_01","CB002_2_01","KX001_4_01","KX002_2_01","KX003_5_01","KX004_5_01","KX007_2_01","KX008_2_01","KX009_1_01","KX010_1_01","SX001_5_01")
 hspc_samples = c("PD34493_FINAL_noMixed","PD41276_v2_FINAL_rho05_noMixed","PD41305_v3_FINAL_noMixed","AX001_4_01_standard_rho01","CB001_3_01_standard_rho01","CB002_2_01_standard_rho01","KX001_4_01_standard_rho01","KX002_2_01_standard_rho01","KX003_5_01_standard_rho01","KX004_5_01_standard_rho01","KX007_2_01_standard_rho01","KX008_2_01_standard_rho01","KX009_1_01_standard_rho01","KX010_1_01_standard_rho01","SX001_5_01_standard_rho01")
 hspc_ids = c("PD34493","PD41276","PD41305","AX001_4_01","CB001_3_01","CB002_2_01","KX001_4_01","KX002_2_01","KX003_5_01","KX004_5_01","KX007_2_01","KX008_2_01","KX009_1_01","KX010_1_01","SX001_5_01")
-drivers = read.table("/home/mandrianova/Lab/Burst_kinetics/Mike/from_Mike/driver_table.csv", header = T, sep=",")
+drivers = read.table("driver_table.csv", header = T, sep=",")
 
 
 ########## Test for lesion survival distances
@@ -298,7 +298,6 @@ p_cumul_branching<- (ggplot(df_result_branching, aes(x=value, color=type, y = 1 
                   + theme(legend.position="none")              
 )
 
-setwd("/home/mandrianova/Lab/Burst_kinetics/Mike/for_Mike/results/")
 tiff(filename="Phylogeny_properties_lesion_vs_control_PVVS_not_prebirth_notMPN_with_pval.jpg", width=40, height=20, res=300, units='cm')
 layout_matrix = rbind(c(1, 1, 2,3), c(4,4,5,6), c(7,7,8,9))
 grid.arrange(p_hist_leaves, p_cumul_leaves,p_violin_leaves,p_hist_branching, p_cumul_branching,p_violin_branching, p_hist_duration, p_cumul_duration,p_violin_duration, nrow=3,layout_matrix=layout_matrix)
@@ -433,7 +432,6 @@ p_drivers_lesion_node_up<-(ggplot(drivers_result_up, aes(x=type, y=Freq, fill=dr
                         + ggtitle("Driver up to the lesion start node")
 )
 
-setwd("/home/mandrianova/Lab/Burst_kinetics/Mike/for_Mike/results/")
 tiff(filename="Driver_presence_lesion_vs_control_PVVS_not_prebirth_notMPN_with_pval.jpg", width=20, height=10, res=300, units='cm')
 grid.arrange(p_drivers_lesion_node, p_drivers_lesion_node_up, nrow=1)
 dev.off()
@@ -512,7 +510,6 @@ lesion_sizes <- c(lesion_sizes, lesion_sample_size)
 }
 df_by_time = data.frame("Time"=c(times, times), "Branchings" = c(lesion_means, control_means), "Sample_size" = c(lesion_sizes,control_sizes),"Type"=c(rep("lesion",length(times)), rep("control",length(times))))
 
-setwd("/home/mandrianova/Lab/Burst_kinetics/Mike/for_Mike/results/")
 tiff(filename=paste("Branching_vs_time_lesion_", regime, "_node.jpg"), width=15, height=15, res=300, units='cm')
 (ggplot(df_by_time, aes(x=Time, y=Branchings, col=Type, group=Type)) 
                    + geom_point()

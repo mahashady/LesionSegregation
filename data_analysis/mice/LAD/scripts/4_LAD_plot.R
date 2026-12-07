@@ -111,10 +111,11 @@ plot_multi_vs_LAD <- ggplot(
     inherit.aes = FALSE,
     width = 0.7
   ) +
-  facet_wrap(~driver_name, nrow = 2) +
+  scale_xsidey_continuous(name="proportion of tumors", position="left") + 
+  facet_wrap(~factor(driver_name, levels = c("Hras Q61R","Hras Q61L","Braf V637E","Egfr F254I")), nrow = 1) +
   labs(
     x = "infered LAD",
-    y = "Proportion of multiallelic sements",
+    y = "Proportion of multiallelic segments",
   ) +
   theme_bw(base_size = 11) +
   theme(
@@ -136,7 +137,7 @@ plot_multi_vs_LAD <- ggplot(
 ggsave(
   filename = "../plots/multi_vs_LAD.C3H.by_gene.jpeg",
   plot = plot_multi_vs_LAD,
-  width = 6,
-  height = 6,
+  width = 10,
+  height = 3,
   dpi = 300
 )
